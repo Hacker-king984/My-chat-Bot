@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacker King ChatBot</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    background: black;
+    color: #00ff9c;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    border-bottom: 1px solid #00ff9c;
+    text-shadow: 0 0 10px #00ff9c;
+}
+
+/* Chat Box */
+.chat-container {
+    height: 70vh;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+/* Messages */
+.message {
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.user {
+    background: #003b2e;
+    align-self: flex-end;
+}
+
+.bot {
+    background: #001a14;
+}
+
+/* Input Area */
+.input-container {
+    display: flex;
+    border-top: 1px solid #00ff9c;
+    padding: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    background: black;
+    border: 1px solid #00ff9c;
+    color: #00ff9c;
+    outline: none;
+}
+
+button {
+    padding: 12px 20px;
+    margin-left: 10px;
+    background: #00ff9c;
+    border: none;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00cc7a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+🔥 Hacker King Syber ChatBot 🔥
+</div>
+
+<div class="chat-container" id="chat"></div>
+
+<div class="input-container">
+<input type="text" id="userInput" placeholder="Type message...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+
+const API_KEY = "https://api.openai.com/v1/chat/completions"; // Yahan apni API key lagani hai
+
+async function sendMessage() {
+
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    try {
+
+        let response = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + API_KEY
+            },
+            body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: [{ role: "user", content: message }]
+            })
+        });
+
+        let data = await response.json();
+        let reply = data.choices[0].message.content;
+
+        addMessage(reply, "bot");
+
+    } catch (error) {
+        addMessage("Error connecting API", "bot");
+    }
+}
+
+function addMessage(text, sender) {
+
+    let chat = document.getElementById("chat");
+    let msg = document.createElement("div");
+
+    msg.classList.add("message", sender);
+    msg.innerText = text;
+
+    chat.appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
+  </html>
